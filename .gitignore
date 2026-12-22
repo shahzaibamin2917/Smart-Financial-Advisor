@@ -1,0 +1,12 @@
+
+# Compiled executable
+*.exe
+
+# Temporary files
+*.tmp
+*.log
+
+# IDE and system files
+.vscode/
+.DS_Store
+Thumbs.db

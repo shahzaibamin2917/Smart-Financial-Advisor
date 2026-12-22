@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Financial Advisor</title>
+<meta name="claude:search" content="A finance calculator app with four tools: accounting profit and loss, simple and compound interest, income tax, and a debit and credit audit check. Results appear as a clear summary with bars. Looks like a clean banking dashboard in Pakistani rupees.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#eaf0f5;--panel:#fff;--ink:#0f2238;--mute:#5d7088;--line:#d6dfe8;--side:#0f2238;--side-ink:#cfdbe8;--acc:#0e9f6e;--acc-ink:#fff;--bad:#d64545;--warn:#c98a00;--bar:#0f2238;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a141f;--panel:#122233;--ink:#e8eef5;--mute:#8fa3b8;--line:#223548;--side:#07101a;--side-ink:#a9bbcc;--acc:#2bd492;--acc-ink:#04281b;--bad:#ff7b7b;--warn:#f0b429;--bar:#2bd492;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a141f;--panel:#122233;--ink:#e8eef5;--mute:#8fa3b8;--line:#223548;--side:#07101a;--side-ink:#a9bbcc;--acc:#2bd492;--acc-ink:#04281b;--bad:#ff7b7b;--warn:#f0b429;--bar:#2bd492;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--side-ink);padding:28px 18px;display:flex;flex-direction:column;gap:6px}
+.brand{font-weight:800;font-size:20px;color:#fff;line-height:1.2;margin:0 8px 22px}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--side-ink);margin-top:4px}
+nav button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:12px 14px;border-radius:12px;cursor:pointer;font-weight:500;color:var(--side-ink)}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav svg{width:20px;height:20px;flex:none}
+main{padding:36px clamp(16px,4vw,48px);max-width:960px;width:100%}
+h1{font-size:clamp(26px,4vw,36px);margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field{margin-bottom:16px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.inp:focus-within{border-color:var(--acc)}
+.inp span{padding:0 12px;color:var(--mute);font-weight:700;font-size:14px}
+input{all:unset;flex:1;min-width:0;padding:13px 12px 13px 0;font-size:16px;font-weight:500}
+.btns{display:flex;gap:10px;margin-top:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:13px 20px;border-radius:12px;font-weight:700;border:1.5px solid var(--line)}
+.btn.main{flex:1;background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn:hover{filter:brightness(1.07)}
+.res h2{font-size:15px;margin:0 0 4px;color:var(--mute);font-weight:500}
+.big{font-size:clamp(30px,5vw,42px);font-weight:800;letter-spacing:-.02em;margin:0 0 10px;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:700;background:var(--bg);margin-bottom:18px}
+.pill.good{color:var(--acc)}.pill.bad{color:var(--bad)}.pill.neutral{color:var(--warn)}
+.bars{display:grid;gap:12px;margin-bottom:18px}
+.bar .t{display:flex;justify-content:space-between;font-size:13px;font-weight:500;margin-bottom:4px;gap:8px}
+.bar .t b{font-weight:700}
+.track{height:12px;background:var(--bg);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--bar);width:0;transition:width .5s ease}
+dl{margin:0;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row dt{color:var(--mute)}.row dd{margin:0;font-weight:700;text-align:right}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.err{color:var(--bad);font-weight:700}
+.theme{margin-top:auto}
+.theme button{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;font-size:14px;border:1px solid rgba(255,255,255,.18)}
+.theme button:focus-visible{outline:3px solid var(--acc)}
+@media (max-width:820px){
+.app{grid-template-columns:1fr}
+aside{padding:14px;flex-direction:row;flex-wrap:wrap;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.brand{width:100%;margin:0 0 6px;font-size:17px}.brand small{display:none}
+nav{display:flex;gap:6px;overflow-x:auto;width:100%}
+nav button{width:auto;white-space:nowrap;padding:9px 12px;font-size:14px}
+.theme{display:none}
+.grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand">Smart Financial Advisor<small>Accounting, interest, tax and audit in one place</small></div>
+ <nav id="nav" role="tablist" aria-label="Modules"></nav>
+ <div class="theme"><button id="themeBtn" type="button">Switch theme</button></div>
+</aside>
+<main>
+ <h1 id="title"></h1>
+ <p class="sub" id="sub"></p>
+ <div class="grid">
+  <section class="card"><div id="form"></div>
+   <div class="btns"><button class="btn main" id="calc" type="button">Calculate</button><button class="btn" id="reset" type="button">Clear</button></div>
+  </section>
+  <section class="card res" id="out" aria-live="polite"></section>
+ </div>
+</main>
+</div>
+<script>
+const icons={
+a:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg>',
+f:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+u:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-2 6a3 3 0 006 0zM19 7l-2 6a3 3 0 006 0z"/></svg>'};
+const rs=n=>"Rs. "+Number(n).toLocaleString("en-PK",{maximumFractionDigits:2});
+const mods=[
+{id:"acc",icon:"a",name:"Accounting",title:"Accounting calculator",sub:"Find out your profit or loss from income and expenses.",
+ fields:[["income","Total income","Rs."],["expense","Total expenses","Rs."]],
+ run(v){const[i,e]=v;if(i<0||e<0)return{err:"Invalid amount. Values cannot be negative."};const p=i-e;
+  return{label:"Net result",big:rs(p),status:p>0?"Profit":p<0?"Loss":"No profit, no loss",tone:p>0?"good":p<0?"bad":"neutral",
+  bars:[["Income",i],["Expenses",e]],rows:[["Total income",rs(i)],["Total expenses",rs(e)]]}}},
+{id:"fin",icon:"f",name:"Finance",title:"Finance calculator",sub:"Compare simple and compound interest.",
+ fields:[["p","Principal amount","Rs."],["r","Interest rate","%"],["t","Time","Years"]],
+ run(v){const[p,r,t]=v;if(p<0||r<0||t<0)return{err:"Invalid input. Values cannot be negative."};
+  const si=p*r*t/100,tsi=p+si,tci=p*Math.pow(1+r/100,t),ci=tci-p;
+  return{label:"Compound total amount",big:rs(tci),status:ci>=si?"Compound gives "+rs(ci-si)+" more":"Equal returns",tone:"good",
+  bars:[["Simple total",tsi],["Compound total",tci]],
+  rows:[["Simple interest",rs(si)],["Simple total amount",rs(tsi)],["Compound interest",rs(ci)],["Compound total amount",rs(tci)]]}}},
+{id:"tax",icon:"t",name:"Taxation",title:"Taxation calculator",sub:"See the tax on your annual income and what you keep.",
+ fields:[["inc","Annual income","Rs."],["rate","Tax rate","%"]],
+ run(v){const[i,r]=v;if(i<0||r<0||r>100)return{err:"Invalid input. Tax rate must be between 0 and 100."};const tax=i*r/100;
+  return{label:"Tax amount",big:rs(tax),status:"Take-home "+rs(i-tax),tone:"neutral",
+  bars:[["Tax",tax],["Remaining income",i-tax]],rows:[["Annual income",rs(i)],["Tax amount",rs(tax)],["Remaining income",rs(i-tax)]]}}},
+{id:"aud",icon:"u",name:"Auditing",title:"Auditing analyzer",sub:"Check whether debit and credit are equal.",
+ fields:[["d","Total debit","Rs."],["c","Total credit","Rs."]],
+ run(v){const[d,c]=v;if(d<0||c<0)return{err:"Invalid input. Values cannot be negative."};const ok=d===c;
+  return{label:"Difference",big:rs(d-c),status:ok?"Balanced":"Unbalanced",tone:ok?"good":"bad",
+  bars:[["Debit",d],["Credit",c]],rows:[["Total debit",rs(d)],["Total credit",rs(c)],["Audit status",ok?"Balanced":"Unbalanced"]]}}}
+];
+const $=id=>document.getElementById(id);let cur=0;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function show(i){
+ cur=i;const m=mods[i];
+ $("title").textContent=m.title;$("sub").textContent=m.sub;
+ $("form").innerHTML=m.fields.map((f,k)=>`<div class="field"><label for="f${k}">${f[1]}</label><div class="inp"><span>${f[2]}</span><input id="f${k}" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>`).join("");
+ document.querySelectorAll("#nav button").forEach((b,k)=>b.setAttribute("aria-selected",k===i));
+ empty();
+}
+function empty(){$("out").innerHTML='<div class="empty">Enter your values and press Calculate.<br>Your result will appear here.</div>'}
+function calc(){
+ const m=mods[cur];const vals=m.fields.map((f,k)=>$("f"+k).value);
+ if(vals.some(v=>v===""||isNaN(v))){$("out").innerHTML='<div class="empty err">Fill in every field. Each field must be a number.</div>';return}
+ const r=m.run(vals.map(Number));
+ if(r.err){$("out").innerHTML=`<div class="empty err">${esc(r.err)}</div>`;return}
+ const mx=Math.max(...r.bars.map(b=>Math.abs(b[1])),1);
+ $("out").innerHTML=`<h2>${r.label}</h2><p class="big">${r.big}</p><span class="pill ${r.tone}">${esc(r.status)}</span>
+ <div class="bars">${r.bars.map(b=>`<div class="bar"><div class="t"><span>${b[0]}</span><b>${rs(b[1])}</b></div><div class="track"><div class="fill" data-w="${Math.abs(b[1])/mx*100}"></div></div></div>`).join("")}</div>
+ <dl>${r.rows.map(x=>`<div class="row"><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>`;
+ requestAnimationFrame(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+}
+$("nav").innerHTML=mods.map((m,i)=>`<button type="button" role="tab" aria-selected="false" data-i="${i}">${icons[m.icon]}<span>${m.name}</span></button>`).join("");
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)});
+$("calc").onclick=calc;
+$("reset").onclick=()=>{mods[cur].fields.forEach((f,k)=>$("f"+k).value="");empty()};
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT")calc()});
+$("themeBtn").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
+show(0);
+</script>
+</body>
+</html>
